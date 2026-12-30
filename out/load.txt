@@ -1,0 +1,3 @@
+11:38  up 17 mins, 1 user, load averages: 968.42 873.90 555.98
+11:48  up 26 mins, 1 user, load averages: 942.09 996.37 777.78
+11:56  up 35 mins, 1 user, load averages: 160.40 380.23 565.17

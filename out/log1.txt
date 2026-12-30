@@ -1,0 +1,5 @@
+2026-12-30 11:36:01.925 E  com.apple.WebKit.GPU[4942:5b23] [com.apple.WebKit:Process] IPC::Signal::signal Could not send mach message, error 10000003
+2026-12-30 11:37:02.972 E  com.apple.WebKit.GPU[4942:5b23] [com.apple.WebKit:Process] IPC::Signal::signal Could not send mach message, error 10000003
+2026-12-30 11:37:44.952 E  com.apple.WebKit.GPU[4942:5b23] [com.apple.WebKit:Process] IPC::Signal::signal Could not send mach message, error 10000003
+2026-12-30 11:39:04.946 E  com.apple.WebKit.GPU[4942:5b23] [com.apple.WebKit:Process] IPC::Signal::signal Could not send mach message, error 10000003
+2026-12-30 11:40:07.988 E  com.apple.WebKit.GPU[4942:5b23] [com.apple.WebKit:Process] IPC::Signal::signal Could not send mach message, error 10000003
