@@ -14,7 +14,10 @@ jobs:
           npm init -y >/dev/null; npm i playwright >/dev/null; npx playwright install --with-deps webkit chromium >/dev/null 2>&1
           unzip -q www.zip -d site; mkdir -p out
       - run: node safari/bag.js site $(cat safari/mode) 2>&1 | tee out/log.txt
-      - run: E=webkit NODE_PATH=node_modules node safari/upd.js site 2>&1 | tee -a out/log.txt
+      - run: |
+          export NODE_PATH=node_modules E=webkit OUT=$PWD/out/
+          node safari/merc.js $PWD/site 2>&1 | tee -a out/log.txt
+          node safari/upd.js site 2>&1 | tee -a out/log.txt
       - if: always()
         run: |
           git config user.name "github-actions"; git config user.email "actions@github.com"
