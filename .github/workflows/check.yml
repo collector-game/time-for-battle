@@ -5,7 +5,11 @@ on:
   workflow_dispatch:
 jobs:
   check:
-    runs-on: macos-15-intel
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26-intel, macos-15]
+    runs-on: ${{ matrix.os }}
     permissions:
       contents: write
     timeout-minutes: 60
@@ -35,4 +39,4 @@ jobs:
         run: |
           git config user.name "github-actions"; git config user.email "actions@github.com"
           git checkout --orphan check; git rm -rfq --cached .; git add -f out
-          git commit -qm "Снимки с виртуального iPhone"; git push -f origin check
+          git commit -qm "Снимки с виртуального iPhone"; git push -f origin HEAD:check-${{ matrix.os }}
