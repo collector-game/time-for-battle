@@ -1,0 +1,21 @@
+name: Проверка в движке Safari
+on:
+  push:
+    branches: [safari-test]
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          npm init -y >/dev/null; npm i playwright >/dev/null; npx playwright install --with-deps webkit chromium >/dev/null 2>&1
+          unzip -q www.zip -d site; mkdir -p out
+      - run: node safari/bag.js site $(cat safari/mode) 2>&1 | tee out/log.txt
+      - if: always()
+        run: |
+          git config user.name "github-actions"; git config user.email "actions@github.com"
+          git checkout --orphan check; git rm -rfq --cached .; git add -f out
+          git commit -qm "Снимки проверки"; git push -f origin check
