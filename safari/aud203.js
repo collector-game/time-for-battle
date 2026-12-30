@@ -1,0 +1,13 @@
+// музыка, голос, звуки и кнопка шлема на готовом сайте. E=webkit node aud203.js папка
+const pw=require('playwright'),fs=require('fs'),path=require('path');const eng=process.env.E||'chromium',ROOT=process.argv[2],O=process.env.OUT||'/tmp/',T={js:'text/javascript',html:'text/html',json:'application/json',webp:'image/webp',png:'image/png',woff2:'font/woff2',mp3:'audio/mpeg'};let bad=0;const ok=(n,c,x)=>{console.log(c?'ок    ':'ОШИБКА',n,c?'':JSON.stringify(x));if(!c)bad++};
+(async()=>{const b=await pw[eng].launch({args:eng==='chromium'?['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist']:[]}),p=await (await b.newContext({viewport:{width:393,height:760},deviceScaleFactor:2,isMobile:true,hasTouch:true})).newPage(),Q=[];p.on('pageerror',e=>ok('ошибка '+e.message,false));
+await p.route('**/*',r=>{const u=new URL(r.request().url());if(/data|blob/.test(u.protocol))return r.continue();if(/mp3/.test(u.pathname))Q.push(u.pathname+u.search);const f=path.join(ROOT,u.pathname==='/'?'index.html':u.pathname);fs.existsSync(f)&&fs.statSync(f).isFile()?r.fulfill({body:fs.readFileSync(f),contentType:T[f.split('.').pop()]||'text/plain'}):r.abort()});
+await p.goto('http://g.test/');await p.waitForFunction(()=>window.RK&&!document.getElementById('ldg'),null,{timeout:60000});const ev=(f,a)=>p.evaluate(f,a),W=ms=>p.waitForTimeout(ms),mus=async(n,k)=>{for(let i=0;i<40&&await ev(()=>SND.musOn())!==k;i++)await W(250);ok(n,await ev(()=>SND.musOn())===k,await ev(()=>[SND.musOn(),SND.state()]))};
+await ev(()=>{RK.tut=1;$('tut').hidden=true;TUT=0;RK.lvl=5;['helmet','cuirass','greaves'].forEach(k=>RK.eq[k]=make(k,'light',1));go('hunt')});await p.touchscreen.tap(200,30);await W(500);await p.click('[data-go="bag"]');
+await mus('музыка карты','map');console.log('звук:',await ev(()=>SND.state()+' записей '+SND.ready()));ok('файлы с номером версии',Q.length>1&&Q.every(q=>/\?v=/.test(q)),Q);
+await W(1500);ok('голос говорит',await ev(()=>SND.say('win'))===1);
+await p.click('#eyb');ok('шлем скрыт, но надет',await ev(()=>RK.hh===1&&!!RK.eq.helmet&&$('eyb').classList.contains('x')));await W(800);await p.screenshot({path:O+'eye.png'});
+await ev(()=>{BOSS.c=0;huntStart(1,1)});await mus('музыка боя','battle');await ev(()=>{clearInterval(S.iv);S.over=1;go('arena')});await mus('музыка арены','arena');
+await ev(()=>{BOSS.c=1;huntFight(1,1);meetEnd(1)});await mus('музыка босса','boss');await ev(()=>{clearInterval(S.iv);S.over=1;go('hunt')});
+await p.reload();await p.waitForFunction(()=>window.RK&&!document.getElementById('ldg'),null,{timeout:60000});ok('выбор шлема запомнился',await ev(()=>RK.hh===1&&!!RK.eq.helmet));
+console.log(bad?'ошибок '+bad:'всё прошло');await b.close()})().catch(e=>{console.log(e);process.exit(1)})
