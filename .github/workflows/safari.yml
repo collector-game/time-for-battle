@@ -18,6 +18,7 @@ jobs:
           export NODE_PATH=node_modules E=webkit OUT=$PWD/out/
           node safari/merc.js $PWD/site 2>&1 | tee -a out/log.txt
           node safari/rep189.js $PWD/site 2>&1 | tee -a out/log.txt
+          node safari/dead190.js $PWD/site 2>&1 | tee -a out/log.txt
           node safari/upd.js site 2>&1 | tee -a out/log.txt
       - if: always()
         run: |
