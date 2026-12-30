@@ -28,6 +28,9 @@ jobs:
       - name: Проверить, что сайт открывается и игра запускается
         run: |
           U="${{ steps.d.outputs.page_url }}"
+          # на сайте должна лежать именно эта версия: ждём до 2 минут
+          for i in $(seq 1 24); do curl -fsS "${U}version.json?t=$i$RANDOM" -o v.json && cmp -s v.json site/version.json && break; sleep 5; done
+          cmp v.json site/version.json && cat v.json && echo
           for f in "" game0.js game1.js game2.js three.min.js splash.webp icon180.png models/acuirass.json; do curl -fsS --retry 8 --retry-all-errors --retry-delay 5 -o /dev/null -w "%{http_code} %{size_download} $f\n" "$U$f"; done
           google-chrome --headless=new --no-sandbox --enable-unsafe-swiftshader --window-size=400,850 --timeout=40000 --virtual-time-budget=40000 --dump-dom "$U" > dom.html 2>/dev/null || true
           grep -q 'id="ldg"' dom.html && { echo "Игра не прошла загрузку"; exit 1; }
