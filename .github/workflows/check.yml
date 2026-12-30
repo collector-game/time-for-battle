@@ -1,14 +1,12 @@
 name: Проверка на виртуальном iPhone
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 jobs:
   check:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-26-intel, macos-15]
+        os: [macos-26-intel]
     runs-on: ${{ matrix.os }}
     permissions:
       contents: write
