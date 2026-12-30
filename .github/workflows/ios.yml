@@ -6,8 +6,6 @@ on:
 jobs:
   build:
     runs-on: macos-26-intel
-    permissions:
-      contents: write
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -25,25 +23,3 @@ jobs:
           name: Time for Battle iPhone
           path: Time for Battle.ipa
           if-no-files-found: error
-      - name: Проверить запуск на симуляторе
-        continue-on-error: true
-        run: |
-          xcodebuild -project TimeForBattle.xcodeproj -target TimeForBattle -configuration Debug -sdk iphonesimulator SYMROOT="$PWD/build" CODE_SIGNING_ALLOWED=NO build
-          ID=$(xcrun simctl list devices available | grep -m1 'iPhone' | grep -oE '[0-9A-F-]{36}')
-          xcrun simctl boot "$ID"
-          xcrun simctl bootstatus "$ID"
-          xcrun simctl install "$ID" build/Debug-iphonesimulator/TimeForBattle.app
-          xcrun simctl launch "$ID" com.timeforbattle.arena
-          sleep 4; xcrun simctl io "$ID" screenshot screen1.png
-          sleep 90; xcrun simctl io "$ID" screenshot screen2.png
-          # сохраняется ли прогресс: закрываем игру и открываем снова, номер игрока должен остаться прежним
-          xcrun simctl terminate "$ID" com.timeforbattle.arena; sleep 5
-          xcrun simctl launch "$ID" com.timeforbattle.arena
-          sleep 90; xcrun simctl io "$ID" screenshot screen3.png
-      - name: Сложить снимки в ветку check
-        if: always()
-        run: |
-          ls screen*.png || exit 0
-          git config user.name "github-actions"; git config user.email "actions@github.com"
-          git checkout --orphan check; git rm -rfq --cached .; git add -f screen*.png
-          git commit -qm "Снимки с виртуального iPhone"; git push -f origin check

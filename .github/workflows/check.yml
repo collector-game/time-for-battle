@@ -1,0 +1,38 @@
+name: Проверка на виртуальном iPhone
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: macos-26-intel
+    permissions:
+      contents: write
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -q www.zip -d www
+      - name: Запустить дважды и снять экран
+        run: |
+          xcodebuild -quiet -project TimeForBattle.xcodeproj -target TimeForBattle -configuration Debug -sdk iphonesimulator SYMROOT="$PWD/build" CODE_SIGNING_ALLOWED=NO build
+          ID=$(xcrun simctl list devices available | grep -m1 'iPhone' | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID"
+          xcrun simctl install "$ID" build/Debug-iphonesimulator/TimeForBattle.app
+          mkdir out
+          for run in 1 2 3; do
+            xcrun simctl launch "$ID" com.timeforbattle.arena; T=$(date +%s)
+            for w in 15 60 150 270; do
+              while [ $(( $(date +%s) - T )) -lt $w ]; do sleep 1; done
+              xcrun simctl io "$ID" screenshot --type=jpeg "out/run$run-$w.jpg"
+              [ $run-$w = 3-150 ] && break
+            done
+            uptime >> out/load.txt
+            xcrun simctl spawn "$ID" log show --last 5m --style compact --predicate 'process == "TimeForBattle" OR process BEGINSWITH "com.apple.WebKit"' | grep -iE "error|terminat|crash|jetsam|unrespons|fault| E " | tail -150 > out/log$run.txt || true
+            xcrun simctl terminate "$ID" com.timeforbattle.arena; sleep 5
+          done
+      - name: Сложить снимки в ветку check
+        if: always()
+        run: |
+          git config user.name "github-actions"; git config user.email "actions@github.com"
+          git checkout --orphan check; git rm -rfq --cached .; git add -f out
+          git commit -qm "Снимки с виртуального iPhone"; git push -f origin check
