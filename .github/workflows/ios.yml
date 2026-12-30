@@ -1,0 +1,41 @@
+name: iPhone
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Распаковать игру
+        run: unzip -q www.zip -d www && test -f www/index.html
+      - name: Собрать файл для iPhone
+        run: |
+          xcodebuild -project TimeForBattle.xcodeproj -target TimeForBattle -configuration Release -sdk iphoneos SYMROOT="$PWD/build" CODE_SIGNING_ALLOWED=NO build
+          mkdir Payload
+          cp -R build/Release-iphoneos/TimeForBattle.app Payload/
+          test -f Payload/TimeForBattle.app/www/index.html
+          zip -qry "Time for Battle.ipa" Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Time for Battle iPhone
+          path: Time for Battle.ipa
+          if-no-files-found: error
+      - name: Проверить запуск на симуляторе
+        continue-on-error: true
+        run: |
+          xcodebuild -project TimeForBattle.xcodeproj -target TimeForBattle -configuration Debug -sdk iphonesimulator SYMROOT="$PWD/build" CODE_SIGNING_ALLOWED=NO build
+          ID=$(xcrun simctl list devices available | grep -m1 'iPhone' | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl boot "$ID"
+          xcrun simctl bootstatus "$ID"
+          xcrun simctl install "$ID" build/Debug-iphonesimulator/TimeForBattle.app
+          xcrun simctl launch "$ID" com.timeforbattle.arena
+          sleep 3; xcrun simctl io "$ID" screenshot screen1.png
+          sleep 40; xcrun simctl io "$ID" screenshot screen2.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Снимки экрана
+          path: screen*.png
+          if-no-files-found: ignore

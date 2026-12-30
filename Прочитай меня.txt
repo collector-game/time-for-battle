@@ -1,0 +1,7 @@
+Time for Battle для iPhone и iPad (iOS 16 и новее).
+
+Без Mac: загрузите содержимое этой папки в репозиторий GitHub. На вкладке Actions игра соберётся сама,
+готовый файл Time for Battle.ipa лежит внизу страницы сборки, в разделе Artifacts.
+
+На Mac: распакуйте www.zip в папку www рядом с TimeForBattle.xcodeproj, откройте проект в Xcode,
+выберите свою команду в Signing & Capabilities и нажмите Run.
