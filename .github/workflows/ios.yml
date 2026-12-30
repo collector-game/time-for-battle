@@ -4,7 +4,12 @@ on:
   workflow_dispatch:
 jobs:
   build:
-    runs-on: macos-15
+    # у GitHub бывает очередь на Mac: ждём сразу два типа, файл получится одинаковый
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, macos-26-intel]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
@@ -19,7 +24,7 @@ jobs:
           zip -qry "Time for Battle.ipa" Payload
       - uses: actions/upload-artifact@v4
         with:
-          name: Time for Battle iPhone
+          name: Time for Battle iPhone (${{ matrix.os }})
           path: Time for Battle.ipa
           if-no-files-found: error
       - name: Проверить запуск на симуляторе
@@ -36,6 +41,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Снимки экрана
+          name: Снимки экрана (${{ matrix.os }})
           path: screen*.png
           if-no-files-found: ignore
