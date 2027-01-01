@@ -8,6 +8,6 @@ await mus('музыка карты','map');console.log('звук:',await ev(()=>
 await W(1500);ok('голос говорит',await ev(()=>SND.say('win'))===1);
 await p.click('#eyb');ok('шлем скрыт, но надет',await ev(()=>RK.hh===1&&!!RK.eq.helmet&&$('eyb').classList.contains('x')));await W(800);await p.screenshot({path:O+'eye.png'});
 await ev(()=>{BOSS.c=0;huntStart(1,1)});await mus('музыка боя','battle');await ev(()=>{clearInterval(S.iv);S.over=1;go('arena')});await mus('музыка арены','arena');
-await ev(()=>{BOSS.c=1;huntFight(1,1);meetEnd(1)});await mus('музыка босса','boss');await ev(()=>{clearInterval(S.iv);S.over=1;go('hunt')});
+await ev(()=>{huntFight(1,1);S.busy=false;bossIn(1)});await mus('музыка босса','boss');await ev(()=>{clearInterval(S.iv);S.over=1;go('hunt')});
 await p.reload();await p.waitForFunction(()=>window.RK&&!document.getElementById('ldg'),null,{timeout:60000});ok('выбор шлема запомнился',await ev(()=>RK.hh===1&&!!RK.eq.helmet));
 console.log(bad?'ошибок '+bad:'всё прошло');await b.close()})().catch(e=>{console.log(e);process.exit(1)})
