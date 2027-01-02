@@ -20,6 +20,7 @@ jobs:
           node safari/rep189.js $PWD/site 2>&1 | tee -a out/log.txt
           node safari/dead190.js $PWD/site 2>&1 | tee -a out/log.txt
           node safari/set233.js $PWD/site 2>&1 | tee -a out/log.txt
+          node safari/raid247.js $PWD/site 2>&1 | tee -a out/log.txt
           node safari/upd.js site 2>&1 | tee -a out/log.txt
           node safari/aud203.js $PWD/site 2>&1 | tee -a out/log.txt
       - if: always()
